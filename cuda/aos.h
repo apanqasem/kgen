@@ -3,9 +3,9 @@
 #ifdef AOS
 __global__ void grayscale(pixel *src_images, pixel *dst_images) {
 
-  int tidx = threadIdx.x;// + blockDim.x * blockIdx.x;
+  int tidx = threadIdx.x + blockDim.x * blockIdx.x;
 
-#if 1
+#if 0
   //  int tidx = threadIdx.x + blockDim.x * blockIdx.x;
   int sets = (blockIdx.x / SPARSITY);    // sets processed 
   int set_offset = WORKGROUP * SPARSITY * sets;

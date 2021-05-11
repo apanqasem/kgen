@@ -10,7 +10,7 @@
 //#define ITERS 0
 #define FIELDS MEM
 
-#define SWEEPS 1   
+#define SWEEPS 4   
 #define KERNEL_ITERS KITERS
 #define CF COARSENFACTOR
 #define TILE TILESIZE

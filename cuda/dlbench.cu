@@ -227,7 +227,7 @@ void check_results_ca(DATA_ITEM_TYPE *src_images, DATA_ITEM_TYPE *dst_images,
         errors++;
 #ifdef DEBUG
         if (errors < MAX_ERRORS)
-	  printf("%f %f\n", exp_result, dst_images[i]);
+	  printf("%f %f\n", exp_result, dst_images[OFFSET_R + m]);
 #endif
       }
 	}
@@ -670,30 +670,28 @@ int main(int argc,char *argv[]) {
 
   int threadsPerBlock = WORKGROUP;
   int blocksPerGrid = THREADS/WORKGROUP; 
- #ifdef C2GI
- #ifdef AOS
+#ifdef C2GI
+#ifdef AOS
   for (int i = 0; i < KERNEL_ITERS; i++) {
- #ifdef UM
+#ifdef UM
     grayscale<<<blocksPerGrid,threadsPerBlock>>>(src_images, d_dst_images);
     cudaDeviceSynchronize();
- #else
+#else
     grayscale<<<blocksPerGrid,threadsPerBlock>>>(d_src_images, d_dst_images);
- #endif
+#endif
   }
- #endif
- #endif
-
- #ifdef C2G
- #ifdef AOS
-
- #ifdef UM
-    grayscale<<<blocksPerGrid,threadsPerBlock>>>(src_images, d_dst_images);
- #else
-    grayscale<<<blocksPerGrid,threadsPerBlock>>>(d_src_images, d_dst_images);
- #endif
-
- #endif
- #endif
+#endif
+#endif
+  
+  // #ifdef C2G
+#ifdef AOS
+#ifdef UM
+  grayscale<<<blocksPerGrid,threadsPerBlock>>>(src_images, d_dst_images);
+#else
+  grayscale<<<blocksPerGrid,threadsPerBlock>>>(d_src_images, d_dst_images);
+#endif
+#endif
+  // #endif
 
 #ifdef DA
 #ifdef UM 
@@ -766,12 +764,12 @@ int main(int argc,char *argv[]) {
  #endif
 #endif
  #endif
- #ifdef CA
+#ifdef CA
     grayscale<<<blocksPerGrid,threadsPerBlock>>>(d_src_images, d_dst_images);  
- #endif
- #ifdef SOA
+#endif
+#ifdef SOA
     grayscale<<<blocksPerGrid,threadsPerBlock>>>(d_src_images, d_dst_images);  
- #endif
+#endif
     gpuErrchk(cudaEventRecord(stop_kernel,0));
 
     gpuErrchk(cudaEventSynchronize(start_kernel));
@@ -785,9 +783,10 @@ int main(int argc,char *argv[]) {
 #endif
    
 #ifdef AOS
-  gpuErrchk(cudaEventRecord(start_copy_to_host,0));
-  gpuErrchk(cudaMemcpy(dst_images, d_dst_images, PIXELS_PER_IMG * NUM_IMGS * sizeof(pixel),cudaMemcpyDeviceToHost)); 
-  gpuErrchk(cudaEventRecord(stop_copy_to_host,0));
+
+   gpuErrchk(cudaEventRecord(start_copy_to_host,0));
+   gpuErrchk(cudaMemcpy(dst_images, d_dst_images, PIXELS_PER_IMG * NUM_IMGS * sizeof(pixel),cudaMemcpyDeviceToHost)); 
+   gpuErrchk(cudaEventRecord(stop_copy_to_host,0));
 #endif
 #ifdef DA
   gpuErrchk(cudaEventRecord(start_copy_to_host,0));
@@ -886,6 +885,8 @@ int main(int argc,char *argv[]) {
 #endif
 #ifndef HETERO
 #ifdef DEVICE
+  //  fprintf(stdout, "kernel execution = %3.2f ms\n", t/1000);
+  //  fprintf(stdout, "data copy time = %3.2f ms\n", (t_with_copy/1000));
   fprintf(stdout, "%3.2f,", t/1000);
   fprintf(stdout, "%3.2f\n", (t_with_copy/1000));
 #endif
